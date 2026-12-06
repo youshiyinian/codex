@@ -19,6 +19,8 @@ import json, os, re, sys, glob
 
 GLOBAL_ROOTS = ["codex-rs/tui/src"]
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
+SERVICE_TIER_POPUP = "codex-rs/tui/src/bottom_pane/command_popup.rs"
+SERVICE_TIER_ARM = "            Self::ServiceTier(command) => &command.description,"
 
 
 def is_test_file(path):
@@ -124,13 +126,17 @@ def main():
     strict = "--strict" in sys.argv
     here = os.path.dirname(os.path.abspath(__file__))
     table = {}
+    service_tier_descriptions = {}
     errors = []
     for jf in sorted(glob.glob(os.path.join(here, "zh-CN", "*.json"))):
         data = json.load(open(jf, encoding="utf-8"))
         for scope, entries in data.items():
-            if scope.startswith("_"):
+            if scope == "_service_tier_descriptions":
+                dst = service_tier_descriptions
+            elif scope.startswith("_"):
                 continue
-            dst = table.setdefault(scope, {})
+            else:
+                dst = table.setdefault(scope, {})
             for en, zh in entries.items():
                 if sorted(PLACEHOLDER.findall(en)) != sorted(PLACEHOLDER.findall(zh)):
                     errors.append(f"{os.path.basename(jf)}: 占位符不一致: {en!r} -> {zh!r}")
@@ -191,12 +197,28 @@ def main():
             (used[rel] if raw in local else used_global).add(raw)
             pieces.append(src[last:s]); pieces.append(zh)
             last = e; count += 1
+        updated = "".join(pieces) + src[last:] if count else src
+        if rel == SERVICE_TIER_POPUP and service_tier_descriptions and src.count(SERVICE_TIER_ARM) == 1:
+            # 模型目录可由服务端下发，在菜单展示时翻译已知描述。
+            rules = [
+                f"                {json.dumps(en, ensure_ascii=False)} => {json.dumps(zh, ensure_ascii=False)},"
+                for en, zh in service_tier_descriptions.items()
+            ]
+            arm = "\n".join([
+                "            Self::ServiceTier(command) => match command.description.as_str() {",
+                *rules,
+                "                description => description,",
+                "            },",
+            ])
+            updated = updated.replace(SERVICE_TIER_ARM, arm)
+            count += len(service_tier_descriptions)
+            service_tier_descriptions.clear()
         if count:
-            pieces.append(src[last:])
-            open(path, "w", encoding="utf-8", newline="").write("".join(pieces))
+            open(path, "w", encoding="utf-8", newline="").write(updated)
             total += count
     stale = [(f, k) for f, ks in table.items() for k in ks if k not in used[f]]
     stale += [("*", k) for k in global_tbl if k not in used_global]
+    stale += [(SERVICE_TIER_POPUP, k) for k in service_tier_descriptions]
     for f, k in stale:
         print(f"警告: 未找到原文（可能已被官方修改）: [{f}] {k!r}")
     for f, k in sorted(skipped):

@@ -51,12 +51,12 @@ jobs:
           fi
           release_tag="zh-${tag}"
           build=true
-          if [[ "$EVENT" == "schedule" ]] && gh release view "$release_tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            build=false
-          fi
-          if [[ "$EVENT" == "workflow_dispatch" && "${FORCE:-false}" != "true" ]] \
-             && gh release view "$release_tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            build=false
+          if gh release view "$release_tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if [[ "$EVENT" == "schedule" || ( "$EVENT" == "workflow_dispatch" && "${FORCE:-false}" != "true" ) ]]; then
+              build=false
+            else
+              release_tag="${release_tag}-r${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+            fi
           fi
           echo "官方版本: $tag  发布标签: $release_tag  需要编译: $build"
           {
@@ -96,7 +96,7 @@ jobs:
       - name: 拉取汉化文件
         uses: actions/checkout@v4
         with:
-          ref: zh-cn
+          ref: ${{ github.sha }}
           path: zh
 
       - name: 应用中文翻译
@@ -201,7 +201,6 @@ jobs:
             echo
             echo "$(tail -1 apply-report.txt)；其中 ${stale} 条译文在此版本中未找到原文（官方改了文字），这些地方会显示英文。"
           } > notes.md
-          gh release delete "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --cleanup-tag -y 2>/dev/null || true
-          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target zh-cn \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Codex 汉化版 ${ver}" --notes-file notes.md --latest \
             dist/codex-zh-${TARGET}.zip dist/version.txt dist/sha256.txt apply-report.txt

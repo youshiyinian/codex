@@ -1,5 +1,16 @@
 {
   "_说明": "斜杠命令执行反馈、速率限制、用户提问弹窗",
+  "_service_tier_descriptions": {
+    "2x speed, increased usage": "2 倍速度，消耗更多额度",
+    "1.5x speed, increased usage": "1.5 倍速度，消耗更多额度",
+    "1.5x speed": "1.5 倍速度"
+  },
+  "codex-rs/tui/src/chatwidget/settings.rs": {
+    "Disable broader access for cybersecurity work": "关闭网络安全工作的扩展访问权限",
+    "Enable broader access for cybersecurity work": "开启网络安全工作的扩展访问权限",
+    "Learn about broader access for cybersecurity work": "了解网络安全工作的扩展访问权限",
+    "Manage broader access for cybersecurity work": "管理网络安全工作的扩展访问权限"
+  },
   "codex-rs/tui/src/chatwidget/slash_dispatch.rs": {
     "Press Ctrl+C to return to the main thread first.": "请先按 Ctrl+C 返回主线程。",
     "Example: /goal improve benchmark coverage": "示例：/goal 提高基准测试覆盖率",
