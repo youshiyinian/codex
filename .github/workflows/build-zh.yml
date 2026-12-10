@@ -3,7 +3,7 @@ name: 编译汉化版 Codex（Windows）
 on:
   schedule:
     # 每 6 小时检查一次官方是否发布了新版本
-    - cron: "17 */6 * * *"
+    - cron: "23 */6 * * *"
   workflow_dispatch:
     inputs:
       tag:
