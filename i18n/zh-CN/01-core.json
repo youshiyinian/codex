@@ -26,6 +26,16 @@
     "{used_fmt} used": "已用 {used_fmt}",
     "100% context left": "上下文剩余 100%"
   },
+  "codex-rs/tui/src/bottom_pane/chat_composer/passive_hints.rs": {
+    " for agents": " 查看智能体",
+    " for shortcuts": " 查看快捷键",
+    " to queue message": " 加入发送队列",
+    " to queue": " 加入队列",
+    " twice to interrupt": " 连按两次中断",
+    " to interrupt": " 中断",
+    "IDE context": "IDE 上下文",
+    "Paste pending.": "等待粘贴。"
+  },
   "codex-rs/tui/src/bottom_pane/shortcut_overlay.rs": {
     "Compose": "输入",
     "Commands": "命令",
