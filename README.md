@@ -1,41 +1,48 @@
-# Codex CLI 简体中文汉化版（Windows）
+# Codex CLI 简体中文汉化版（Windows x64）
 
-这个分支（`zh-cn`）只放汉化工具，不包含 Codex 源码：
+给习惯用中文的 Windows 用户：在 PowerShell 里运行 `codex`，用简体中文查看终端菜单、设置与操作提示。这是基于 [OpenAI Codex CLI](https://github.com/openai/codex) 官方源码构建的社区汉化版，**不是 OpenAI 官方发行版，也不适用于 Codex 桌面应用**。
 
-- `i18n/zh-CN/*.json`：中英对照翻译表，按文件分组。
-- `i18n/apply.py`：把翻译表应用到官方源码。只替换界面上显示的字符串，在比较/匹配中用到的字符串会自动跳过，保证程序逻辑不变。
-- `.github/workflows/build-zh.yml`：每 6 小时检查一次官方 [openai/codex](https://github.com/openai/codex) 是否发布了新正式版，有就自动“拉取官方源码 → 套用翻译 → 编译 Windows 版 → 发布 Release”。修改翻译表并推送后也会自动重新编译。
-- `scripts/codex-update.ps1`：一键安装/更新脚本。
+[下载与版本说明](https://github.com/youshiyinian/codex/releases) · [构建记录](https://github.com/youshiyinian/codex/actions/workflows/build-zh.yml)
+
+## 汉化范围
+
+- 翻译终端界面的常用菜单、设置说明和提示，包括 Fast Mode 与 Daybreak 的部分界面文案。
+- 保留 `/help`、`/diff` 等命令的原用法。汉化范围是 CLI 界面，不改变模型回复的语言设置。
+- 上游更新后，改过的英文文案可能暂时无法匹配，仍会显示英文。每个 Release 都会说明未匹配条数，并附上 `apply-report.txt`，方便查看具体条目。
 
 ## 安装
 
-前提：已安装 Node.js（带 npm）。在 PowerShell 7 中运行：
+需要 **Windows x64、PowerShell 7 和带 npm 的 Node.js**。先退出正在运行的 Codex，再打开 PowerShell 7。
+
+下载并查看项目的 [安装脚本](scripts/codex-update.ps1)，确认后在脚本所在目录运行：
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/youshiyinian/codex/zh-cn/scripts/codex-update.ps1)))
+.\codex-update.ps1
 ```
 
-脚本会：
+脚本会通过 npm 安装与汉化包匹配的官方 `@openai/codex`，备份同版本的官方 `codex.exe`，再替换为汉化版。Release 提供 SHA256 时，脚本会校验下载的 ZIP。安装还会向 PowerShell 配置写入 `codex-update` 命令；如果 `codex` 指向别的安装，脚本会尝试把 npm 的全局命令目录移到用户 PATH 前面。
 
-1. 用 npm 安装与汉化版相同版本的官方 `@openai/codex`（保证配套文件一致）；
-2. 下载汉化版 `codex.exe`，校验 SHA256 后替换官方的 `codex.exe`（原文件备份为 `codex.exe.official`）；
-3. 在 PowerShell 配置里注册 `codex-update` 命令。
+安装完成后，**重新打开 PowerShell 7**，运行 `codex --version` 确认版本，再运行 `codex` 查看界面。如果启动的仍是英文版，可用 `Get-Command codex -All` 检查实际运行的是哪一份。
 
-## 日常更新
+## 更新与恢复英文版
 
 ```powershell
-codex-update            # 更新到最新汉化版（官方发布新版后通常 1~2 小时内可用）
-codex-update -Force     # 强制重新安装
-codex-update -Restore   # 恢复官方英文版
+codex-update            # 安装最新发布的汉化版
+codex-update -Force     # 即使版本相同也重新安装
+codex-update -Restore   # 从备份恢复官方英文版；没有备份时通过 npm 重装官方包
 ```
 
-如果你直接运行了 `npm install -g @openai/codex`，界面会变回英文，再运行一次 `codex-update` 即可。
+如果手动用 npm 更新了官方包，界面可能变回英文。重新运行 `codex-update` 即可安装当前已发布的汉化版；它不一定与上游最新版本同步。
 
-## 本地试用翻译
+## 发布节奏与贡献翻译
+
+[GitHub Actions](.github/workflows/build-zh.yml) 配置为每 6 小时检查一次官方正式版，发现尚未发布的版本时才构建 Windows 版。定时任务可能延迟，是否可用请以 [Releases](https://github.com/youshiyinian/codex/releases) 为准。
+
+`zh-cn` 分支维护汉化工具和 [翻译表](i18n/zh-CN/)，构建时才拉取对应版本的官方源码。要本地试译，把下面的示例标签换成目标 Release 标注的官方标签：
 
 ```bash
-git clone --depth 1 --branch rust-v0.166.0 https://github.com/openai/codex.git upstream
+git clone --depth 1 --branch rust-v0.177.3 https://github.com/openai/codex.git upstream
 python i18n/apply.py upstream
 ```
 
-输出中的“警告: 未找到原文”表示官方改了那句英文，对应位置会显示英文，更新翻译表即可。
+遇到漏译或措辞不自然，可以在有明确英文原文时更新对应的翻译表；[反馈问题](https://github.com/youshiyinian/codex/issues)时附上 `codex --version`、所在界面和英文原文，便于定位。
